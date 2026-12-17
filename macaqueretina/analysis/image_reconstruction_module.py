@@ -51,11 +51,10 @@ class VanHaterenDataset(Dataset):
         img = (img - img.mean()) / img.std()
 
         # tanh normalize
-        img = np.tanh(img)
+        # img = np.tanh(img)
 
-        # Scale to 0-1
-        img = (img - img.min()) / (img.max() - img.min())
-
+        img = np.clip(128 + 128 * img, 0, 255).astype(np.uint8)
+        
         # Add dummy color channel
         img = np.expand_dims(img, axis=0)
         img = torch.tensor(img)
