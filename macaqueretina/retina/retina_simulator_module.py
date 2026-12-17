@@ -2965,7 +2965,7 @@ class ConeProduct(NeuralUnits):
         closest_cone_idx = np.argmin(cone_dist_to_center_mag)
         vs.photodiode_cone_idx = closest_cone_idx
 
-        # Update background value
+        # Update background value # TODO: consider getting stimulus mean here, maybe as an option
         background = vs.options_from_videofile["background"]
         background_R = self.get_photoisomerizations_from_luminance(
             background, lambda_nm=lambda_nm, A_pupil=A_pupil
