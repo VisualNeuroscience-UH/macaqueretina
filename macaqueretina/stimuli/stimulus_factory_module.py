@@ -913,7 +913,7 @@ class StimulusPattern:
             "total_n_frames_after_bl" : self.frames.shape[0],
             "start_and_end_frames" : start_and_end_frames,
         }
-        # breakpoint()
+
         if dtype == 'float16':
             self.frames = self.frames.astype(np.float16)
         elif dtype == 'uint8':
