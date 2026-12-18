@@ -886,6 +886,8 @@ class StimulusPattern:
         self.frames = self.frames.astype(np.float32)
         all_frame_images = np.asarray(all_frame_images, dtype=np.float32)
 
+        start_and_end_frames = np.zeros((n_cycles * n_images,2))
+        img_counter = 0
         for this_cycle in range(n_cycles):
             for this_image in range(n_images):
                 start_frame = this_cycle * n_frames_per_cycle + this_image * n_frames_per_period
@@ -895,7 +897,23 @@ class StimulusPattern:
                 self.frames[start_frame:end_frame,...] = (
                     self.frames[start_frame:end_frame,...]  * 2 * all_frame_images[this_image]
                 )
+                start_and_end_frames[img_counter,0] = start_frame
+                start_and_end_frames[img_counter,1] = end_frame
+                img_counter += 1
 
+        self.iterate_parameters = {
+            "on_time" : on_time,
+            "off_time" : off_time,
+            "n_images" : n_images,
+            "n_frames_per_period" : n_frames_per_period,
+            "n_frames_per_cycle" : n_frames_per_cycle,
+            "n_cycles" : n_cycles,
+            "number_of_successive_on_frames" : number_of_successive_on_frames,
+            "number_of_successive_off_frames" : number_of_successive_off_frames,
+            "total_n_frames_after_bl" : self.frames.shape[0],
+            "start_and_end_frames" : start_and_end_frames,
+        }
+        # breakpoint()
         if dtype == 'float16':
             self.frames = self.frames.astype(np.float16)
         elif dtype == 'uint8':
