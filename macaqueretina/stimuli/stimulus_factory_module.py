@@ -547,6 +547,7 @@ class StimulusPattern:
     the calling function as argument
     """
 
+
     def sine_grating(self):
         """
         Create a sine wave grating stimulus pattern.
@@ -816,7 +817,39 @@ class StimulusPattern:
         creation of a stimulus video.
 
         After this integration, the method updates the raw intensity values based on the new data.
+
+        This method adds iterate_parameters attribute to video object. This attribute is a
+        dictionary including on_times as timepoint mask and as seconds. Note that these
+        times include the pre-stimulus baseline.
         """
+        
+        def _get_on_times(start_and_end_frames, fps, n_frames_tp, bl_start_sec, bl_end_sec):
+            """
+            Note: on_times_mask and on_times_second DO take into account the baseline period
+            before the stimulus.
+            """
+
+            bl_start = np.round(bl_start_sec * fps)
+            bl_end = np.round(bl_end_sec * fps)
+
+            start_and_end_frames_with_bl = (
+                np.asarray(start_and_end_frames, dtype=float)
+                + bl_start
+            )
+
+            tp_tot = bl_start + n_frames_tp + bl_end
+            n_frames = np.arange(tp_tot.item())
+
+
+            on_times_mask = (
+                (start_and_end_frames_with_bl[:, 0] <= n_frames[:, None])
+                & (n_frames[:, None] <= start_and_end_frames_with_bl[:, 1])
+            ).any(axis=1)
+
+            on_times_seconds = (start_and_end_frames_with_bl / fps)
+  
+            return on_times_mask, on_times_seconds
+
         image_file_name = self.config.external_stimulus_parameters["ext_stimulus_file"]
 
         if isinstance(image_file_name, list):
@@ -900,18 +933,22 @@ class StimulusPattern:
                 start_and_end_frames[img_counter,0] = start_frame
                 start_and_end_frames[img_counter,1] = end_frame
                 img_counter += 1
-
+        
+        on_times_mask, on_times_seconds = _get_on_times(
+            start_and_end_frames, 
+            fps,
+            self.frames.shape[0],
+            self.options["baseline_start_seconds"],
+            self.options["baseline_end_seconds"],
+            )
+        
         self.iterate_parameters = {
-            "on_time" : on_time,
-            "off_time" : off_time,
+            "on_times_mask" : on_times_mask,
+            "on_times_seconds" : on_times_seconds,
+            "on_time_sec" : on_time,
+            "off_time_sec" : off_time,
             "n_images" : n_images,
             "n_frames_per_period" : n_frames_per_period,
-            "n_frames_per_cycle" : n_frames_per_cycle,
-            "n_cycles" : n_cycles,
-            "number_of_successive_on_frames" : number_of_successive_on_frames,
-            "number_of_successive_off_frames" : number_of_successive_off_frames,
-            "total_n_frames_after_bl" : self.frames.shape[0],
-            "start_and_end_frames" : start_and_end_frames,
         }
 
         if dtype == 'float16':
