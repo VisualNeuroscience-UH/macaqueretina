@@ -3,7 +3,7 @@ project: "macaqueretina"
 experiment: "F1F2_experiment"
 input_folder: "../in"  # input images, videos, other data
 output_folder: "" # spikes, retinas, experiment metadata
-stimulus_folder: "F1F2_stimuli"  # null defaults to "stimuli" or str for stimulus folder name
+stimulus_folder: "stim"  # null defaults to "stimuli" or str for stimulus folder name
 numpy_seed: 42  # null for random or int for fixed seed
 device: "cpu"  # "cpu" or "cuda"
 
