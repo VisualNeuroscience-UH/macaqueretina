@@ -918,6 +918,7 @@ class StimulusPattern:
         dtype = self.frames.dtype
         self.frames = self.frames.astype(np.float32)
         all_frame_images = np.asarray(all_frame_images, dtype=np.float32)
+        frame_mean = self.frames.mean()
 
         start_and_end_frames = np.zeros((n_cycles * n_images,2))
         img_counter = 0
@@ -927,13 +928,16 @@ class StimulusPattern:
                 end_frame = start_frame + number_of_successive_on_frames
                 if end_frame > self.frames.shape[0]:
                     end_frame = self.frames.shape[0]
+                
+                # Multiply mean luminance with [0,1] image.
                 self.frames[start_frame:end_frame,...] = (
                     self.frames[start_frame:end_frame,...]  * 2 * all_frame_images[this_image]
                 )
+                
                 start_and_end_frames[img_counter,0] = start_frame
                 start_and_end_frames[img_counter,1] = end_frame
                 img_counter += 1
-        
+
         on_times_mask, on_times_seconds = _get_on_times(
             start_and_end_frames, 
             fps,
@@ -941,22 +945,22 @@ class StimulusPattern:
             self.options["baseline_start_seconds"],
             self.options["baseline_end_seconds"],
             )
-        
-        self.iterate_parameters = {
-            "on_times_mask" : on_times_mask,
-            "on_times_seconds" : on_times_seconds,
-            "on_time_sec" : on_time,
-            "off_time_sec" : off_time,
-            "n_images" : n_images,
-            "n_frames_per_period" : n_frames_per_period,
-        }
-
+        frame_images = frame_mean * 2 * all_frame_images
         if dtype == 'float16':
             self.frames = self.frames.astype(np.float16)
+            frame_images = frame_images.astype(np.float16)
         elif dtype == 'uint8':
             self.frames = np.clip(self.frames, 0, 255).astype(np.uint8)
+            frame_images = np.clip(frame_images, 0, 255).astype(np.uint8)
         elif dtype == 'float64':
             self.frames = self.frames.astype(np.float64)
+            frame_images = frame_images.astype(np.float64)
+
+        self.iterate_parameters = {
+            "on_times_seconds" : on_times_seconds,
+            "on_frame_images" : frame_images,
+            "frame_mean" : frame_mean,
+        }
 
         self._raw_intensity_from_data()
 
