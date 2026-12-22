@@ -843,11 +843,11 @@ class StimulusPattern:
 
             on_times_mask = (
                 (start_and_end_frames_with_bl[:, 0] <= n_frames[:, None])
-                & (n_frames[:, None] <= start_and_end_frames_with_bl[:, 1])
+                & (n_frames[:, None] < start_and_end_frames_with_bl[:, 1])
             ).any(axis=1)
 
             on_times_seconds = (start_and_end_frames_with_bl / fps)
-  
+
             return on_times_mask, on_times_seconds
 
         image_file_name = self.config.external_stimulus_parameters["ext_stimulus_file"]
