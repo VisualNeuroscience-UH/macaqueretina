@@ -227,7 +227,6 @@ class ImageReconstruction:
         gc_types: list[str],
         response_types: list[str],
         n_images: int,
-        epoch: tuple[float, float] = (0, 0.15),
     ):
         """
         Get the response matrix R for the linear model S = R @ W.
@@ -242,9 +241,6 @@ class ImageReconstruction:
             List of response types to include in the response matrix.
         n_images : int
             Number of images to include in the response matrix.
-        epoch : tuple, optional
-            Time window (start, end) in seconds to consider for spike counting,
-            by default (0, 0.15)
 
         Returns
         -------
@@ -260,6 +256,9 @@ class ImageReconstruction:
         corresponds to the order of gc_types and response_types provided as input.
         """
         n_unit_types = len(gc_types) * len(response_types)
+        baseline_sec = self.config.visual_stimulus_parameters.baseline_start_seconds
+        on_time_sec = self.config.visual_stimulus_parameters.duration_seconds
+        epoch = [baseline_sec, baseline_sec + on_time_sec]
 
         n_gc_units_per_type = [
             spike_data_dicts[gc_type][response_type][0]["n_units"]
@@ -296,7 +295,7 @@ class ImageReconstruction:
                     mask = (spike_times_array >= epoch[0]) & (
                         spike_times_array <= epoch[1]
                     )
-                    unit_ids_array = unit_ids_array[mask]
+                    unit_ids_array_masked = unit_ids_array[mask]
 
                     (
                         R[
@@ -305,7 +304,7 @@ class ImageReconstruction:
                         ],
                         _,
                     ) = np.histogram(
-                        unit_ids_array,
+                        unit_ids_array_masked,
                         bins=bins,
                     )
 
