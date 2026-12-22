@@ -456,7 +456,8 @@ class DataIO:
                 if path + key in h5file:  # If dataset already exists, delete it
                     del h5file[path + key]
                 # Use create_dataset for all non-dictionary items
-                if isinstance(item, (np.integer, np.floating, int, float)):                    # For numpy types and int and float, we need to wrap them in a numpy array
+                # For numpy types and int and float, we need to wrap them in a numpy array
+                if isinstance(item, (np.integer, np.floating, int, float)): 
                     h5file.create_dataset(
                         path + key,
                         data=np.array([item]),
