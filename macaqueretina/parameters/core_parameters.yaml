@@ -1,8 +1,8 @@
 model_root_path: "/opt3/projects"
 project: "macaqueretina"
-experiment: "F1F2_experiment"
+experiment: "test"
 input_folder: "../in"  # input images, videos, other data
-output_folder: "" # spikes, retinas, experiment metadata
+output_folder: "out" # spikes, retinas, experiment metadata
 stimulus_folder: "stim"  # null defaults to "stimuli" or str for stimulus folder name
 numpy_seed: 42  # null for random or int for fixed seed
 device: "cpu"  # "cpu" or "cuda"
